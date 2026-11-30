@@ -77,6 +77,6 @@ bind editor ^T complete-query
 # ----------------------------------------------------
 # Notmuch Cross-Folder Search
 # ----------------------------------------------------
-set nm_default_url = "notmuch:///home/mt/Mail"
+set nm_default_url = "notmuch://$HOME/Mail"
 
 

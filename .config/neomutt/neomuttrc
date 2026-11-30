@@ -27,5 +27,4 @@ mailboxes -nopoll -label "  Archive" "~/Mail/personal/[Gmail]/All Mail"
 
 # 4. Default account on startup
 source ~/.config/neomutt/accounts/work
-push "<change-folder>~/Mail/work/INBOX<enter>"
 

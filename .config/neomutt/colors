@@ -27,9 +27,9 @@ color index_subject color254 default '.*'
 color index_number  color240 default
 
 # Unread emails
-color index         color220 default "~N"
-color index_author  color220 default "~N"
-color index_subject color220 default "~N"
+color index         color220 default "~U"
+color index_author  color220 default "~U"
+color index_subject color220 default "~U"
 
 # Email Header View
 color hdrdefault    color240 default
