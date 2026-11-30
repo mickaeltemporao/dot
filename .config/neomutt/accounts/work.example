@@ -21,6 +21,7 @@ set sendmail = "/usr/bin/msmtp -a work"
 macro index,pager ,a "<change-folder>+Archive<enter>" "Go to Archive"
 macro index,pager ,s "<change-folder>+Sent<enter>" "Go to Sent"
 macro index,pager ,d "<change-folder>+Drafts<enter>" "Go to Drafts"
+macro index,pager ,t "<change-folder>+Trash<enter>" "Go to Trash"
 
 # Single-key Account Toggle (Pressing X or ,x while in Work switches to Personal)
 macro index,pager X  "<change-folder>~/Mail/personal/INBOX<enter>" "Switch to Personal Account"

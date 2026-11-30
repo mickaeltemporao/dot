@@ -4,7 +4,7 @@ text/html; w3m -I %{charset} -T text/html -dump -cols 300 %s; copiousoutput
 
 # HTML (Interactive fallback: opens in browser)
 text/html; open %s; test=test "$(uname)" = "Darwin"; nametemplate=%s.html
-text/html; xdg-open %s; test=test -n "$DISPLAY"; nametemplate=%s.html
+text/html; xdg-open %s; test=test -n "$DISPLAY$WAYLAND_DISPLAY"; nametemplate=%s.html
 
 # Calendar Invites (.ics)
 text/calendar; mutt-ics %s; copiousoutput
