@@ -408,8 +408,14 @@ def run_worker(choice, user_email, tmp_eml_path):
                         if os.path.exists(ics_path):
                             os.remove(ics_path)
 
-        # 3. Action: Send Reply Email
+        # 3. Action: Send Reply Email (RFC 6047 iMIP multipart/alternative for Outlook/Exchange & Google Calendar)
         if partstat and organizer:
+            def _to_utc_if_aware(prop):
+                val = prop.dt if hasattr(prop, 'dt') else prop
+                if isinstance(val, datetime.datetime) and val.tzinfo is not None:
+                    return val.astimezone(datetime.timezone.utc)
+                return val
+
             reply_cal = icalendar.Calendar()
             reply_cal.add('prodid', '-//NeoMutt Calendar Responder//EN')
             reply_cal.add('version', '2.0')
@@ -420,9 +426,16 @@ def run_worker(choice, user_email, tmp_eml_path):
                 reply_event.add('uid', uid)
             reply_event.add('summary', summary)
             if dtstart:
-                reply_event.add('dtstart', dtstart.dt if hasattr(dtstart, 'dt') else dtstart)
+                reply_event.add('dtstart', _to_utc_if_aware(dtstart))
             if dtend:
-                reply_event.add('dtend', dtend.dt if hasattr(dtend, 'dt') else dtend)
+                reply_event.add('dtend', _to_utc_if_aware(dtend))
+            if event.get('recurrence-id') is not None:
+                reply_event.add('recurrence-id', _to_utc_if_aware(event.get('recurrence-id')))
+            if event.get('sequence') is not None:
+                try:
+                    reply_event.add('sequence', int(event.get('sequence')))
+                except (TypeError, ValueError):
+                    pass
             reply_event.add('organizer', icalendar.vCalAddress(f"mailto:{organizer}"))
 
             attendee = icalendar.vCalAddress(f"mailto:{user_email}")
@@ -434,7 +447,7 @@ def run_worker(choice, user_email, tmp_eml_path):
             reply_event.add('dtstamp', datetime.datetime.now(datetime.timezone.utc))
             reply_cal.add_component(reply_event)
 
-            ics_reply_bytes = reply_cal.to_ical()
+            ics_reply_text = reply_cal.to_ical().decode('utf-8')
 
             reply_msg = EmailMessage()
             subject_status = "Accepted" if partstat == "ACCEPTED" else ("Tentative" if partstat == "TENTATIVE" else "Declined")
@@ -453,12 +466,10 @@ def run_worker(choice, user_email, tmp_eml_path):
             body_text = f"{user_name} has {subject_status.lower()}: {summary}\n\nWhen: {format_cal_datetime(dtstart)}\n"
             reply_msg.set_content(body_text)
 
-            reply_msg.add_attachment(
-                ics_reply_bytes,
-                maintype='text',
+            reply_msg.add_alternative(
+                ics_reply_text,
                 subtype='calendar',
-                filename='invite.ics',
-                params={'method': 'REPLY', 'charset': 'UTF-8'}
+                params={'method': 'REPLY'}
             )
 
             raw_reply_bytes = reply_msg.as_bytes()
