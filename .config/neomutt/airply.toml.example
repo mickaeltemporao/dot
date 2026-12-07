@@ -1,0 +1,20 @@
+# airply configuration (AI draft replies for NeoMutt)
+# Copy this file to ~/.config/neomutt/airply.toml and fill in your details.
+provider = "ollama"
+model = "muse-glimmer:30b-mlx"
+endpoint = "http://localhost:11434/v1/chat/completions"
+temperature = 0.7
+
+[accounts.work]
+inbox = "~/Mail/work/INBOX"
+drafts = "~/Mail/work/Drafts"
+from = "Your Name <you@work.example.com>"
+addresses = ["you@work.example.com"]
+skill = "dve"
+
+[accounts.personal]
+inbox = "~/Mail/personal/INBOX"
+drafts = "~/Mail/personal/[Gmail]/Drafts"
+from = "Your Name <you@personal.example.com>"
+addresses = ["you@personal.example.com"]
+skill = "personal-assistant"
