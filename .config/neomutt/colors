@@ -10,7 +10,7 @@ color message       color220 default
 color attachment    color220 default
 color search        color220 color236
 color status        color254 color235
-color status        bold color220 color235 '^ [^ ]+'         # Mailbox name in taxi yellow
+color status        bold color220 color235 '(Work|Personal)/[^ ]+' # Mailbox name in taxi yellow
 color status        color220      color235 '[0-9]+ unread'   # Unread count in taxi yellow
 color status        color203      color235 '[0-9]+ flagged'  # Flagged count in coral red
 color status        color114      color235 '[0-9]+ tagged'   # Tagged count in soft green
