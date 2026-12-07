@@ -10,11 +10,11 @@ inbox = "~/Mail/work/INBOX"
 drafts = "~/Mail/work/Drafts"
 from = "Your Name <you@work.example.com>"
 addresses = ["you@work.example.com"]
-skill = "dve"
+skill = "work-assistant"
 
 [accounts.personal]
 inbox = "~/Mail/personal/INBOX"
-drafts = "~/Mail/personal/[Gmail]/Drafts"
+drafts = "~/Mail/personal/Drafts"
 from = "Your Name <you@personal.example.com>"
 addresses = ["you@personal.example.com"]
 skill = "personal-assistant"
