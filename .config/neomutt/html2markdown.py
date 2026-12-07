@@ -99,7 +99,8 @@ def main():
     h.body_width = 0                 # Never break lines arbitrarily
     h.unicode_snob = True           # Keep Unicode accents intact (é, è, à, ç, ô, etc.)
     h.dash_unordered_list = True    # Use '-' for lists
-    h.pad_tables = True             # Align tables neatly
+    h.ignore_tables = True          # Avoid noisy '| |' walls from HTML layout tables
+    h.inline_links = False          # Place long URLs as numbered references at the bottom
     h.wrap_links = False            # Never wrap URLs across lines
     h.images_to_alt = True          # Display [alt text] rather than giant image URLs
     h.backquote_code_style = True   # Code blocks using ```
@@ -107,13 +108,20 @@ def main():
     try:
         rendered_markdown = h.handle(decoded_html)
     except Exception:
-        # If table padding or any parser feature fails on malformed HTML, retry without table padding
-        h.pad_tables = False
-        try:
-            rendered_markdown = h.handle(decoded_html)
-        except Exception:
-            # Fallback: simple text extraction so NeoMutt never crashes
-            rendered_markdown = re.sub(r"<[^>]+>", " ", decoded_html)
+        # Fallback: simple text extraction so NeoMutt never crashes
+        rendered_markdown = re.sub(r"<[^>]+>", " ", decoded_html)
+
+    # Strip empty image-wrapper links like `[ ][1]` and drop unreferenced footnotes
+    rendered_markdown = re.sub(r"\[\s*\]\[\d+\]", "", rendered_markdown)
+    used_refs = set(re.findall(r"\[(\d+)\](?!:)", rendered_markdown))
+    cleaned_lines = []
+    for line in rendered_markdown.splitlines():
+        m = re.match(r"^\s*\[(\d+)\]:\s+\S+", line)
+        if m and m.group(1) not in used_refs:
+            continue
+        cleaned_lines.append(line.rstrip())
+    rendered_markdown = "\n".join(cleaned_lines)
+    rendered_markdown = re.sub(r"\n{3,}", "\n\n", rendered_markdown).strip() + "\n"
 
     # Output strictly UTF-8 bytes to stdout
     sys.stdout.buffer.write(rendered_markdown.encode("utf-8", errors="replace"))

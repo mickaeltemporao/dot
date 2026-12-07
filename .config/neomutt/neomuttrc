@@ -14,16 +14,16 @@ source "test -f ~/.local/share/contacts/contacts/aliases && cat ~/.local/share/c
 folder-hook '~/Mail/work' 'source ~/.config/neomutt/accounts/work'
 folder-hook '~/Mail/personal' 'source ~/.config/neomutt/accounts/personal'
 
-# 3. Mailboxes (Populates the Sidebar)
-mailboxes -label "▼ WORK" "~/Mail/work/INBOX"
-mailboxes -nopoll -label "  Sent" "~/Mail/work/Sent"
-mailboxes -nopoll -label "  Drafts" "~/Mail/work/Drafts"
-mailboxes -nopoll -label "  Archive" "~/Mail/work/Archive"
+# 3. Mailboxes
+mailboxes -label "Work/INBOX" "~/Mail/work/INBOX"
+mailboxes -nopoll -label "Work/Sent" "~/Mail/work/Sent"
+mailboxes -nopoll -label "Work/Drafts" "~/Mail/work/Drafts"
+mailboxes -nopoll -label "Work/Archive" "~/Mail/work/Archive"
 
-mailboxes -label "▼ PERSONAL" "~/Mail/personal/INBOX"
-mailboxes -nopoll -label "  Sent" "~/Mail/personal/[Gmail]/Sent Mail"
-mailboxes -nopoll -label "  Drafts" "~/Mail/personal/[Gmail]/Drafts"
-mailboxes -nopoll -label "  Archive" "~/Mail/personal/[Gmail]/All Mail"
+mailboxes -label "Personal/INBOX" "~/Mail/personal/INBOX"
+mailboxes -nopoll -label "Personal/Sent" "~/Mail/personal/[Gmail]/Sent Mail"
+mailboxes -nopoll -label "Personal/Drafts" "~/Mail/personal/[Gmail]/Drafts"
+mailboxes -nopoll -label "Personal/Archive" "~/Mail/personal/[Gmail]/All Mail"
 
 # 4. Default account on startup
 source ~/.config/neomutt/accounts/work

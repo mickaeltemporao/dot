@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import sys
 import email
+import base64
 import re
 import urllib.parse
 import tempfile
@@ -23,9 +24,73 @@ def open_target(target):
     cmd = 'open' if sys.platform == 'darwin' else 'xdg-open'
     subprocess.run([cmd, target])
 
-def process_html(payload):
-    with tempfile.NamedTemporaryFile(delete=False, suffix='.html', mode='wb') as f:
-        f.write(payload)
+def decode_part_text(part):
+    payload = part.get_payload(decode=True) or b""
+    charset = part.get_content_charset()
+    candidates = []
+    if charset:
+        candidates.append(charset.strip().lower().strip("\"'"))
+    candidates.extend(["utf-8", "windows-1252", "iso-8859-15"])
+    for enc in candidates:
+        try:
+            return payload.decode(enc)
+        except (UnicodeDecodeError, LookupError):
+            continue
+    return payload.decode("utf-8", errors="replace")
+
+
+def process_html(msg):
+    html_part = None
+    cid_map = {}
+
+    for part in msg.walk():
+        ctype = part.get_content_type()
+        if ctype == "text/html" and html_part is None:
+            html_part = part
+        cid = part.get("Content-ID")
+        if cid:
+            clean_cid = cid.strip().strip("<>")
+            payload = part.get_payload(decode=True)
+            if clean_cid and payload:
+                b64 = base64.b64encode(payload).decode("ascii")
+                data_uri = f"data:{ctype};base64,{b64}"
+                cid_map[clean_cid] = data_uri
+                cid_map[urllib.parse.quote(clean_cid, safe="")] = data_uri
+
+    if html_part is None:
+        notify("NeoMutt HTML", "No HTML part found in this email.")
+        return
+
+    html_text = decode_part_text(html_part)
+
+    # Inline all cid: references so embedded images render in the browser
+    if cid_map:
+        def _replace_cid(match):
+            key = match.group(1)
+            return cid_map.get(key) or cid_map.get(urllib.parse.unquote(key)) or match.group(0)
+
+        html_text = re.sub(
+            r"""cid:([^\s"'<>)]+)""",
+            _replace_cid,
+            html_text,
+            flags=re.IGNORECASE,
+        )
+
+    # Ensure browser decodes our UTF-8 temp file properly
+    if not re.search(r"<meta[^>]+charset=", html_text, re.IGNORECASE):
+        if re.search(r"<head[^>]*>", html_text, re.IGNORECASE):
+            html_text = re.sub(
+                r"(<head[^>]*>)",
+                r'\1<meta charset="utf-8">',
+                html_text,
+                count=1,
+                flags=re.IGNORECASE,
+            )
+        else:
+            html_text = '<meta charset="utf-8">\n' + html_text
+
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".html", mode="wb") as f:
+        f.write(html_text.encode("utf-8", errors="replace"))
         temp_path = f.name
     open_target(temp_path)
 
@@ -129,10 +194,8 @@ if __name__ == '__main__':
 
     if mode == '--html':
         msg = email.message_from_bytes(raw_email)
-        for part in msg.walk():
-            if part.get_content_type() == 'text/html':
-                process_html(part.get_payload(decode=True))
-                sys.exit(0)
+        process_html(msg)
+        sys.exit(0)
     elif mode == '--gcal':
         process_gcal(raw_email)
         sys.exit(0)

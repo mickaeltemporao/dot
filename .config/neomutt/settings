@@ -12,6 +12,8 @@ set sort = threads
 set sort_aux = reverse-last-date-received
 set date_format="%y/%m/%d %I:%M%p"
 set index_format="%4C %Z %[%b %d %H:%M] %-15.15L (%?l?%4l&%4c?) %s"
+set status_format = " %D%?V?  [%V]?%> %?u?%u unread · ?%?F?%F flagged · ?%?t?%t tagged · ?%?p?%p drafts · ?(%?M?%M/?%m)   %P "
+set pager_format  = " %n  ·  %s%> (%C/%m)  %P "
 set help = no               # Hide the top keybinding help bar (q:Quit d:Del etc.)
 set hostname = "localhost"  # Bypass macOS Bonjour/mDNS resolution timeout on startup
 
@@ -46,7 +48,7 @@ set maildir_header_cache_verify = yes    # Validate cache against disk to preven
 # ----------------------------------------------------
 set mail_check_stats = yes
 set mail_check_stats_interval = 30
-set sidebar_visible = yes
+set sidebar_visible = no
 set sidebar_width = 30
 set sidebar_short_path = yes
 set sidebar_folder_indent = no
