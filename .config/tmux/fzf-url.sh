@@ -13,16 +13,18 @@ import re
 
 content = sys.stdin.read()
 
-# 1. Reassemble URLs that were hard-wrapped or line-split by w3m/terminal
-# Matches http(s)://... ending at end of line followed immediately by continuation characters on the next line
-unwrapped = re.sub(
-    r"(https?://[^\s<>\"\x27]+)\n\s*([a-zA-Z0-9_\-.~%?&=+#/]+)",
-    r"\1\2",
-    content
-)
+# 1. Reassemble URLs that were hard-wrapped or line-split across 2+ lines
+# Loop until fixed point so very long URLs spanning many lines are fully joined
+unwrapped = content
+wrap_re = re.compile(r"(https?://[^\s<>\"\x27]+)\n[ \t]*([a-zA-Z0-9_\-.~%?&=+#/:;,@!$]+)")
+while True:
+    new_unwrapped = wrap_re.sub(r"\1\2", unwrapped)
+    if new_unwrapped == unwrapped:
+        break
+    unwrapped = new_unwrapped
 
 # 2. Extract all URLs
-pattern = r"(https?|ftp|file)://[a-zA-Z0-9+&@#/%?=~_|!:,.;\-]+[a-zA-Z0-9+&@#/%=~_|\-]"
+pattern = r"(https?|ftp|file)://[a-zA-Z0-9+&@#/%?=~_|!:,.;$\-()]+[a-zA-Z0-9+&@#/%=~_|\-)]"
 raw_matches = re.finditer(pattern, unwrapped)
 
 seen = set()
