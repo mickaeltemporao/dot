@@ -36,6 +36,11 @@ color index         color220 default "~U"
 color index_author  color220 default "~U"
 color index_subject color220 default "~U"
 
+# Flagged emails (coral red, matching sidebar_flagged)
+color index         bold color203 default "~F"
+color index_author  bold color203 default "~F"
+color index_subject bold color203 default "~F"
+
 # Email Header View
 color hdrdefault    color240 default
 color header        color220 default "^(From)"
