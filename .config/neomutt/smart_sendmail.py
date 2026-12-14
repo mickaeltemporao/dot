@@ -187,8 +187,11 @@ def flush_queue():
             else:
                 err_text = stderr.decode("utf-8", errors="ignore").strip()
                 log(f"Flush retry failed for {filename} (code {proc.returncode}): {err_text}")
-                # If network/server is still failing, stop flushing loop
-                break
+                # Only abort the whole flush on transient network/auth errors (e.g. EX_TEMPFAIL=75, EX_NOHOST=68, EX_NOPERM=77, EX_CONFIG=78)
+                # Continue past per-message protocol rejections (e.g. EX_PROTOCOL=76, EX_DATAERR=65) so one bad email never blocks the queue.
+                if proc.returncode in (68, 75, 77, 78):
+                    break
+                continue
         except Exception as e:
             log(f"Flush exception for {filename}: {e}")
             break
