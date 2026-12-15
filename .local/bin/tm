@@ -6,10 +6,10 @@ session="${1:-main}"
 
 init_session() {
     local s="$1"
-    tmux new-session -d -s "$s" -n "terminal" -c "$HOME"
-    tmux new-window -t "$s:2" -n "neomutt" -c "$HOME"
+    tmux new-session -d -s "$s" -n "tmp" -c "/tmp"
+    tmux new-window -t "$s:2" -n "nm" -c "/tmp"
     tmux send-keys -t "$s:2" "neomutt" C-m
-    tmux new-window -t "$s:3" -n "tmp" -c "/tmp"
+    tmux new-window -t "$s:3" -n "cfg" -c "$HOME/.config"
     tmux select-window -t "$s:1"
 }
 
