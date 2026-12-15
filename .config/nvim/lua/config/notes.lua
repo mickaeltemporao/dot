@@ -333,3 +333,38 @@ vim.api.nvim_create_user_command("NotesSyncToggle", function()
   vim.g.notes_autosync = not vim.g.notes_autosync
   vim.notify("Auto-sync on save: " .. (vim.g.notes_autosync and "ON" or "OFF"), vim.log.levels.INFO, { title = "Notes Sync" })
 end, { desc = "Toggle automatic Git sync when saving notes" })
+
+vim.api.nvim_create_user_command("NoteRename", function()
+  local old_path = vim.api.nvim_buf_get_name(0)
+  if old_path == "" then
+    vim.notify("No file in current buffer", vim.log.levels.WARN, { title = "Notes" })
+    return
+  end
+
+  local old_name = vim.fn.fnamemodify(old_path, ":t")
+  local dir = vim.fn.fnamemodify(old_path, ":h")
+
+  vim.ui.input({ prompt = "New filename: ", default = old_name }, function(new_name)
+    if not new_name or new_name == "" or new_name == old_name then
+      return
+    end
+    if not new_name:match("%.md$") then
+      new_name = new_name .. ".md"
+    end
+
+    local new_path = dir .. "/" .. new_name
+    if vim.uv.fs_stat(new_path) then
+      vim.notify("Target file already exists: " .. new_name, vim.log.levels.ERROR, { title = "Notes" })
+      return
+    end
+
+    vim.cmd("silent! vimgrep /" .. vim.fn.escape(old_name, "/.") .. "/gj " .. vim.fn.fnameescape(dir) .. "/**/*.md")
+    if #vim.fn.getqflist() > 0 then
+      vim.cmd("cfdo %s/" .. vim.fn.escape(old_name, "/.") .. "/" .. vim.fn.escape(new_name, "/") .. "/ge | update")
+    end
+
+    vim.fn.rename(old_path, new_path)
+    vim.cmd("edit " .. vim.fn.fnameescape(new_path))
+    vim.cmd("silent! bdelete " .. vim.fn.bufnr(old_path))
+  end)
+end, { desc = "Rename current note and update markdown links" })
