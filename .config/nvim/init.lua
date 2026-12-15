@@ -21,6 +21,7 @@ vim.opt.wrap = true
 vim.opt.linebreak = true
 vim.opt.conceallevel = 2
 vim.opt.termguicolors = true
+vim.opt.clipboard = "unnamedplus"
 
 require("lazy").setup({
   {
