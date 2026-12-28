@@ -9,12 +9,7 @@ export PASSWORD_STORE_DIR="$XDG_CONFIG_HOME/passwords"
 export R_LIBS_USER="$HOME/.local/share/r-libs"
 
 # User PATH Additions
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.pyenv/bin:$PATH"
-
-# Pyenv initialization (path)
-if command -v pyenv >/dev/null 2>&1; then
-    eval "$(pyenv init --path)"
-fi
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
 # Source interactive bash configuration if running interactively under bash
 if [ -n "$BASH_VERSION" ] && [ -f "$HOME/.bashrc" ]; then
